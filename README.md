@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Download_on-Gono_Bot-2E2D2D?style=for-the-badge&logo=GonoBot&logoColor=62B1B0" alt="Download on Gono Bot" />
 </a>
 &nbsp;
-<a href="https://gonobot.in/">
+<a href="https://gonobot.in/gb-files/">
   <img src="https://img.shields.io/badge/Official_Website-gonobot.in-2E2D2D?style=for-the-badge&logo=googlechrome&logoColor=EFEFEF" alt="Official Website" />
 </a>
 &nbsp;
@@ -110,7 +110,7 @@ We do **not** upload or publish **GB Files** to third-party APK websites or exte
 
 **GB Files** is actively tested and improved based on real-world device feedback. If you encounter an issue or layout quirk on your phone (BUT NOT RELATED TO VIDEO BY SAYING "Hello, I am facing an issue related to video players in your app. It was not able to play 4k and 48000Hz video please fix it" SERIOUSLY I CAN'T OK ?! I Already mentioned it on 'IMPORTANT' SECTION WHY.I.CAN'T.FIX.IT!!!! Please, Please at least read 'Important and Limitations' Ahem...), please open an issue in the **[Issues](https://github.com/GonoBot/gb-files/issues)** tab and include:
 1. 📱 Your **phone model** and **Android version**
-2. 🔁 The **steps** that caused the issue
+2. 🔁 The **steps** that caused the issue (if possible)
 
 ---
 

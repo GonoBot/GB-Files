@@ -31,7 +31,7 @@ object TextEditorOverlay {
         "pro", "gitignore", "php"
     )
 
-    private const val MAX_SAFE_BYTES = 2 * 1024 * 1024L // 2 MB cap to prevent OOM on huge logs
+    private const val MAX_SAFE_BYTES = 2 * 1024 * 1024L 
 
     fun isTextFile(file: File): Boolean {
         if (file.isDirectory) return false
@@ -305,7 +305,7 @@ object TextEditorOverlay {
             contentEt.post { updateHeaderAndLines() }
         }
 
-        // Search in file with auto-scroll to matched line (without stealing search focus while typing)
+
         val matchPositions = mutableListOf<Int>()
         var currentMatchIdx = -1
         var activeHighlightSpan: BackgroundColorSpan? = null

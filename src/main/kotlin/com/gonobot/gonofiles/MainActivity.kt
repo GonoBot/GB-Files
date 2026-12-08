@@ -79,7 +79,6 @@ class MainActivity : Activity() {
     private var activePanel = 0
     private var permissionSettingsOpened = false
 
-    // Independent selection state & explicit mode flags for each panel
     private val leftSelected = linkedSetOf<String>()
     private val rightSelected = linkedSetOf<String>()
     private var leftSelectionMode = false
@@ -87,7 +86,6 @@ class MainActivity : Activity() {
     private var leftRangeAnchor: String? = null
     private var rightRangeAnchor: String? = null
 
-    // Sort & Filter States (Independent per panel & persisted across restarts)
     enum class SortBy { NAME, TYPE, DATE, SIZE, NUMERICAL }
     private var leftSortBy = SortBy.NAME
     private var rightSortBy = SortBy.NAME
@@ -99,7 +97,6 @@ class MainActivity : Activity() {
     private var showFileSizes = true
     private var confirmBeforeQuit = true
 
-    // Auto-refresh watchers for both panels
     private var leftObserver: FileObserver? = null
     private var rightObserver: FileObserver? = null
 
@@ -115,10 +112,9 @@ class MainActivity : Activity() {
         val sizeBytes: Long,
         val lastModified: Long,
         val subtitleStr: String,
-        val nameKey: String = ""   // lowercase name, computed once for sorting
+        val nameKey: String = ""   
     )
 
-    // Everything the background loader produces, so the UI thread never touches the disk
     private class LoadResult(
         val items: List<FileItem>,
         val realFiles: List<File>,
@@ -127,9 +123,8 @@ class MainActivity : Activity() {
         val fileCount: Int
     )
 
-    // Per-panel cache of what is currently shown (index 0 = left, 1 = right)
     private val panelItems = arrayOf<List<FileItem>>(emptyList(), emptyList())
-    private val panelFolderCount = intArrayOf(-2, -2)   // -2 = not loaded yet, -1 = restricted
+    private val panelFolderCount = intArrayOf(-2, -2)   
     private val panelFileCount = intArrayOf(-2, -2)
     private val panelInfoPath = arrayOf<String?>(null, null)
 
@@ -145,9 +140,7 @@ class MainActivity : Activity() {
     private var cachedDiskText = "Disk: ..."
     private var lastDiskCheckMs = 0L
 
-    // Temporary #62B1B0 highlight for newly copied/moved/created items
     private val recentHighlightedPaths = mutableSetOf<String>()
-    // Save exact scroll position per folder path
     private val folderScrollPositions = mutableMapOf<String, Pair<Int, Int>>()
 
     private val authorWatermarkBytes = intArrayOf(
@@ -185,7 +178,7 @@ class MainActivity : Activity() {
 
         val builder = android.os.StrictMode.VmPolicy.Builder()
         android.os.StrictMode.setVmPolicy(builder.build())
-        // Debug builds only: logs every disk read/write that happens on the UI thread (look for "StrictMode" in Logcat)
+
         if ((applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
             android.os.StrictMode.setThreadPolicy(
                 android.os.StrictMode.ThreadPolicy.Builder()
@@ -212,9 +205,6 @@ class MainActivity : Activity() {
         leftList.setItemViewCacheSize(24)
         rightList.setItemViewCacheSize(24)
 
-        // Do NOT pause Glide while a list flings: both panels share one Glide request manager,
-        // so pausing for one panel cancelled the other panel's thumbnail loads (blank icons).
-        // Glide already cancels the load of any row that gets recycled (see clear(iconHolder) in bind).
         Glide.with(this).resumeRequests()
 
         pathText = findViewById(R.id.currentPath)
@@ -389,7 +379,6 @@ class MainActivity : Activity() {
 
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
-        // Close any active full-screen overlay first
         findViewById<View>(R.id.trashRoot)?.let { view ->
             (view.parent as? android.view.ViewGroup)?.removeView(view)
             loadBothPanels()
@@ -420,7 +409,7 @@ class MainActivity : Activity() {
         }
 
         val current = getCurrentFolder()
-        // 1. Close selection mode if active
+        // 1. 
         if (isSelectionModeActive(activePanel, current)) {
             getSelectedItems(activePanel).clear()
             setPanelSelectionMode(activePanel, false)
@@ -430,14 +419,14 @@ class MainActivity : Activity() {
             return
         }
 
-        // 2. Navigate up to parent folder all the way to "/"
+        // 2. 
         val parent = current.parentFile
         if (parent != null && current.absolutePath != internalRoot.absolutePath) {
             navigateTo(parent)
             return
         }
 
-        // 3. At root "/" -> confirm quit (or finish directly if disabled in settings)
+        // 3. At root "/" -
         showQuitConfirmDialog()
     }
 
@@ -493,7 +482,6 @@ class MainActivity : Activity() {
         }.also { it.startWatching() }
     }
 
-    // DETECT ALL MOUNTED STORAGE VOLUMES (Internal, microSD, USB OTG)
     private fun getAvailableStorages(): List<Pair<String, File>> {
         val storages = mutableListOf<Pair<String, File>>()
         storages.add("Internal Storage" to internalRoot)
@@ -518,7 +506,6 @@ class MainActivity : Activity() {
         return storages
     }
 
-    // STORAGE SWITCHER + JUMP TO PATH DIALOG
     private fun showStorageAndPathDialog() {
         val density = resources.displayMetrics.density
         val pad = (18 * density).toInt()
@@ -939,7 +926,7 @@ class MainActivity : Activity() {
                             val buildStatus = when {
                                 isOfficialBuild() -> "Verified Official Release (Gono Bot)"
                                 (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 -> "Debug Build"
-                                else -> "Community / F-Droid Build (Built from Source)"
+                                else -> "Unofficial / Modified Build"
                             }
                             val fullAbout = "${getString(R.string.about_privacy_text)}\n\n" +
                             "BUILD STATUS: $buildStatus\n" +
@@ -981,7 +968,13 @@ class MainActivity : Activity() {
         val textSecondary = Color.parseColor("#BDBDBD")
 
         val isDebuggable = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
-        
+        if (!isDebuggable && !isOfficialBuild()) {
+            showInfoTextDialog(
+                "Unofficial Build Detected",
+                "This APK has been modified and is not signed by the official developer.\n\nPlease download the official release from https://gonobot.in"
+            )
+            return
+        }
 
         fun decodeLink(bytes: IntArray): String {
             return bytes.mapIndexed { i, b ->
@@ -1572,7 +1565,6 @@ class MainActivity : Activity() {
         val dateView: TextView
     ) : RecyclerView.ViewHolder(rowLayout)
 
-    // HIGH-SPEED RECYCLERVIEW + GLIDE FILE LIST
     private fun showFiles(folder: File, recycler: RecyclerView) {
         val audioExts = setOf("mp3", "wav", "m4a", "aac", "ogg", "flac")
         val panel = if (recycler == leftList) 0 else 1
@@ -2117,12 +2109,10 @@ class MainActivity : Activity() {
         val targetIndex = sortedFiles.indexOfFirst { it.absolutePath == currentPath }
 
         if (anchor == null || anchorIndex < 0 || targetIndex < 0 || anchor == currentPath) {
-            // FIRST SWIPE: Select anchor item + short subtle buzz
             selected.add(currentPath)
             if (panel == 0) leftRangeAnchor = currentPath else rightRangeAnchor = currentPath
             buzzHaptic(isStrong = false)
         } else {
-            // SECOND SWIPE: Select entire range between Swipe 1 & Swipe 2 + strong buzz + reset anchor
             val first = minOf(anchorIndex, targetIndex)
             val last = maxOf(anchorIndex, targetIndex)
             for (i in first..last) {
@@ -2530,7 +2520,6 @@ class MainActivity : Activity() {
         dlg.show()
     }
 
-    // SINGLE-COROUTINE COPY & MOVE WITH LIVE PROGRESS DIALOG & MID-TRANSFER CONFLICT RESOLUTION
     private fun performCopyOrMove(
         files: List<File>,
         targetFolder: File,
@@ -3165,7 +3154,6 @@ class MainActivity : Activity() {
                         return false
                     }
 
-                    // 1. Tap the left icon/thumbnail -> Open full-screen preview with Restore / Delete at the bottom
                     iconIv.setOnClickListener {
                         if (handleTrashSelectToggle()) return@setOnClickListener
                         if (trashedFile.isDirectory || !trashedFile.exists()) {
@@ -3200,7 +3188,7 @@ class MainActivity : Activity() {
 
                         when {
                             origExt in imageExts -> {
-                                // Collect ALL images in Trash, skipping non-images in between
+
                                 val allTrashImages = metaFiles.mapNotNull { mf ->
                                     val id = mf.name.removeSuffix(".meta")
                                     val tf = File(trashFilesDir, id)
@@ -3241,7 +3229,6 @@ class MainActivity : Activity() {
                     }
                     
 
-                    // 2. Tap the text/title -> Open the quick Restore / Delete pop-up dialog
                     col.setOnClickListener {
                         if (handleTrashSelectToggle()) return@setOnClickListener
                         showTrashItemActionDialog(trashedFile, metaFile, origPath, origName) {
@@ -3688,7 +3675,6 @@ class MainActivity : Activity() {
                     iconIv.setOnLongClickListener(toggleBookmarkLongPress)
                     col.setOnLongClickListener(toggleBookmarkLongPress)
 
-                    // Tap Icon/Thumbnail -> Preview file directly (or open folder)
                     iconIv.setOnClickListener {
                         if (selectedBookmarks.isNotEmpty()) {
                             if (selectedBookmarks.contains(path)) selectedBookmarks.remove(path)
@@ -3701,10 +3687,7 @@ class MainActivity : Activity() {
                             navigateTo(file)
                         } else {
                             previewFileDirectly(file)
-                        }
-                    }
-
-                    // Tap Title/Path -> Jump to folder, auto-scroll & highlight in #62B1B0
+       
                     col.setOnClickListener {
                         if (selectedBookmarks.isNotEmpty()) {
                             if (selectedBookmarks.contains(path)) selectedBookmarks.remove(path)
@@ -4676,7 +4659,6 @@ class MainActivity : Activity() {
         }
     }
 
-    // APK ICON LOADER (Images & Videos handled by Glide)
     private val thumbCache = android.util.LruCache<String, android.graphics.Bitmap>(120)
 
     private fun loadThumbnailAsync(
@@ -4764,7 +4746,6 @@ class MainActivity : Activity() {
         }
     }
 
-    // BUILT-IN IMAGE, VIDEO, AUDIO & PDF VIEWER
     private fun openMediaViewer(
         file: File,
         mode: String,
@@ -4938,7 +4919,7 @@ class MainActivity : Activity() {
                 imageBottomBar.removeAllViews()
                 imageBottomBar.addView(trashActionRow)
             } else {
-                // For trashed video/audio/pdf, attach Restore / Delete right below the media controls
+
                 (overlayLayer as? android.view.ViewGroup)?.addView(trashActionRow)
             }
         }
@@ -5122,7 +5103,6 @@ class MainActivity : Activity() {
             val ext = targetFile.extension.lowercase(Locale.US)
             val isTempZipCache = targetFile.absolutePath.contains("/cache/zip_preview")
             val isInTrash = targetFile.absolutePath.contains("/.Gonofiles/Trash/")
-            // Never overwrite animated GIFs, temporary ZIP cache files, or Trash files on disk
             if (ext == "gif" || isTempZipCache || isInTrash || isTrashPreview || !targetFile.canWrite()) return
 
             uiScope.launch {
@@ -5246,7 +5226,6 @@ class MainActivity : Activity() {
                 return d
             }
 
-            // Use screen-space finger coordinates so scaling/rotating imageView never distorts touch math
             fun screenFingerAngleDeg(ev: android.view.MotionEvent): Float {
                 val offsetX = ev.rawX - ev.x
                 val offsetY = ev.rawY - ev.y
@@ -6098,7 +6077,6 @@ class MainActivity : Activity() {
                 row.addView(iconIv)
                 row.addView(titleBox)
 
-                // Tap Icon/Thumbnail -> Open/Preview directly
                 iconIv.setOnClickListener {
                     dialog.dismiss()
                     if (f.isDirectory) {
@@ -6108,7 +6086,6 @@ class MainActivity : Activity() {
                     }
                 }
 
-                // Tap Title -> Jump to folder, auto-scroll & highlight item
                 titleBox.setOnClickListener {
                     dialog.dismiss()
                     if (f.isDirectory) {

@@ -1111,7 +1111,7 @@ class MainActivity : Activity() {
 
     companion object {
         private const val OFFICIAL_RELEASE_SHA256 =
-        "D6:08:20:C6:CA:47:BA:FF:0D:47:8C:6F:98:2A:74:5F:74:12:94:BF:B6:54:70:B7:0E:FB:27:FB:12:71:F9:83"
+        "SHA256_RELEASE_KEY"
     }
 
     @Suppress("DEPRECATION")
@@ -1593,10 +1593,8 @@ class MainActivity : Activity() {
                 val restricted = (rawList == null)
                 val safeRaw = rawList ?: emptyArray()
 
-                // SimpleDateFormat is not thread-safe, so this background load gets its own
                 val fmt = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
 
-                // One disk lookup per file, here on the background thread. Never again in bind.
                 val all = safeRaw.map { f ->
                     val isDir = f.isDirectory
                     val mod = f.lastModified()

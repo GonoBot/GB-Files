@@ -9,7 +9,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B-62B1B0?style=for-the-badge&logo=android&logoColor=white)](#)
 [![Privacy](https://img.shields.io/badge/Internet%20Permission-None%20(100%25%20Offline)-2E2D2D?style=for-the-badge)](#privacy--security)
 [![Ads](https://img.shields.io/badge/Ads%20%26%20Tracking-Zero-62B1B0?style=for-the-badge)](#privacy--security)
-[![Release](https://img.shields.io/badge/Version-1.2-2E2D2D?style=for-the-badge)](https://github.com/YOUR_USERNAME/gb-files/releases/latest)
+[![Release](https://img.shields.io/badge/Version-1.2-2E2D2D?style=for-the-badge)](https://github.com/GonoBot/gb-files/releases/v1.2)
 
 <br/>
 

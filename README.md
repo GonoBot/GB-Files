@@ -114,9 +114,14 @@ We do **not** upload or publish **GB Files** to third-party APK websites or exte
 
 ---
 
-## ❤️ Support the Project
+## Support the Project
 
-**GB Files** is free, ad-free, and built independently with no tracking or paywalls. If it saves you time every day and you would like to support ongoing updates and future platform releases, optional tips are always appreciated:
+GB Files is completely free, open-source, and offline — built and compiled entirely on a **OnePlus 11R**.
+
+**Current Goal: $150 (~₹13,000) for a refurbished laptop (ThinkPad/Latitude)**  
+I've hit the hardware limit of coding and compiling apps on a phone. A basic used laptop with 8 GB RAM and an SSD will help me work on my other projects (an APK editor and a media/data recovery app for recovering deleted photos, files, and more), ship GB Files updates faster, and keep building free, privacy-first tools.
+
+If GB Files has been useful to you, even a small contribution helps get me closer:
 
 <a href="https://ko-fi.com/gonobot">
   <img src="https://img.shields.io/badge/Support_on-Ko--fi-62B1B0?style=for-the-badge&logo=kofi&logoColor=1B1B1B" alt="Support on Ko-fi" />
@@ -125,10 +130,8 @@ We do **not** upload or publish **GB Files** to third-party APK websites or exte
 <a href="https://www.paypal.com/paypalme/GonoBot">
   <img src="https://img.shields.io/badge/Support_via-PayPal.me-2E2D2D?style=for-the-badge&logo=paypal&logoColor=62B1B0" alt="Support via PayPal.me" />
 </a>
-&nbsp;
-<a href="https://gonobot.in/support/">
-  <img src="https://img.shields.io/badge/Support_Page-gonobot.in%2Fsupport-2E2D2D?style=for-the-badge&logo=googlechrome&logoColor=EFEFEF" alt="Official Support Page" />
-</a>
+
+Not able to donate? Starring the repo or reporting a bug helps just as much!
 
 ---
 
